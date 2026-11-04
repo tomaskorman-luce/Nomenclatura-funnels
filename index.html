@@ -273,7 +273,9 @@
     color: #fff; background: var(--brand);
     padding: 3px 9px; border-radius: 6px; letter-spacing: 0.02em; white-space: nowrap;
   }
+  .dict-table tbody tr.page-row td:first-child { border-left: 3px solid #6d28d9; }
   .entry-row .code-badge { background: var(--text-muted); }
+  .page-row .code-badge { background: #6d28d9; }
   .dict-table td.name-cell { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
   .dict-table td.def-cell { max-width: 340px; }
   .dict-table td.lines-cell { font-size: 12px; color: var(--text-muted); max-width: 300px; }
@@ -283,6 +285,18 @@
   .dict-legend .swatch { width: 12px; height: 12px; border-radius: 3px; }
   .dict-legend .swatch.entry { background: var(--text-muted); }
   .dict-legend .swatch.step { background: var(--brand); }
+  .dict-legend .swatch.page { background: #6d28d9; }
+
+  /* ---- Transversales (sección 05): grilla de páginas ---- */
+  .trv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .trv-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #6d28d9; }
+  .trv-card-head { display: flex; align-items: center; gap: 10px; }
+  .trv-code { font-family: ui-monospace, monospace; font-weight: 700; font-size: 12.5px; color: #fff; padding: 3px 9px; border-radius: 6px; letter-spacing: 0.02em; }
+  .trv-name { font-weight: 600; font-size: 14.5px; color: var(--text-primary); }
+  .trv-def { margin: 0; font-size: 13px; color: var(--text-secondary); flex: 1; }
+  .trv-seg { align-self: flex-start; font-family: ui-monospace, monospace; font-size: 12px; background: var(--page-plane); border: 1px solid var(--gridline); border-radius: 4px; padding: 2px 7px; color: var(--text-muted); }
+  @media (max-width: 1000px) { .trv-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .trv-grid { grid-template-columns: 1fr; } }
 
   /* ---- Segmentation reference tables (section 05) ---- */
   .ref-wrap { overflow-x: auto; }
@@ -393,7 +407,7 @@
   }
   .sec-tools button:hover { background: var(--brand-subtle); }
 
-  /* ---- Eventos de funnel (sección 07) ---- */
+  /* ---- Eventos de funnel (sección 08) ---- */
   .event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .event-card { padding: 16px 18px; }
   .event-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -431,7 +445,7 @@
     <h1>Estandarización de nombres de funnel &amp; codificación de 3 letras</h1>
     <p class="sub">Propuesta consolidada que incluye diccionario de páginas, vista comparativa de los funnels, y el código de 5 partes para nombrar tests A/B, estudios UX y trackers de AB Tasty.</p>
     <div class="pill-row">
-      <span class="pill">11 códigos de página</span>
+      <span class="pill" id="pill-pages">13 códigos de página</span>
       <span class="pill">Código: SEGMENTO|DISPOSITIVO|LINEA[_SUBLINEA]|PAGINA|PAIS</span>
       <span class="pill" id="pill-lines"></span>
       <span class="pill status"><span class="dot"></span>Pendiente de aprobación</span>
@@ -534,18 +548,18 @@
         <span><span class="swatch"></span> celda vacía = ese paso no existe en esa fila</span>
         <span><span class="chip" style="margin:0;">Principal</span> = sublínea más importante de su línea</span>
       </div>
-      <p class="hint-hover">💡 Líneas con funnel de producto: Cruceros, Grandes Viajes, Paquetes, Transporte, Disney, Escapadas, Actividades y Hoteles. Home, Chollos y Transversales van en el bloque siguiente. Dentro de Paquetes la principal es Vuelo + Hotel (<code class="code-ex">PAQ_V+H</code>) y dentro de Transporte, Vuelos (<code class="code-ex">TRP_VUE</code>). <code class="code-ex">PAQ_CyE</code> y <code class="code-ex">PAQ_SES</code> son «Paquetes terceros» y se muestran con la etiqueta «Terceros». En el constructor de segmentación cuelgan de la agrupación <code class="code-ex">PAQ_TER</code>; V+H, F+H y T+H cuelgan de <code class="code-ex">PAQ_OWN</code> (propios), y <code class="code-ex">PAQ_ALL</code> los incluye a todos. Fuente: CSV de consolidación de funnels (versión 3), con el mismo orden de líneas; Ferries (<code class="code-ex">TRP_FER</code>) es sublínea de Transporte.</p>
+      <p class="hint-hover">💡 Líneas con funnel de producto: Cruceros, Grandes Viajes, Paquetes, Transporte, Disney, Escapadas, Actividades y Hoteles. Home y Chollos van en el bloque siguiente; Transversales tiene su propia sección (05). Dentro de Paquetes la principal es Vuelo + Hotel (<code class="code-ex">PAQ_V+H</code>) y dentro de Transporte, Vuelos (<code class="code-ex">TRP_VUE</code>). <code class="code-ex">PAQ_CyE</code> y <code class="code-ex">PAQ_SES</code> son «Paquetes terceros» y se muestran con la etiqueta «Terceros». En el constructor de segmentación cuelgan de la agrupación <code class="code-ex">PAQ_TER</code>; V+H, F+H y T+H cuelgan de <code class="code-ex">PAQ_OWN</code> (propios), y <code class="code-ex">PAQ_ALL</code> los incluye a todos. Fuente: CSV de consolidación de funnels (versión 3), con el mismo orden de líneas; Ferries (<code class="code-ex">TRP_FER</code>) es sublínea de Transporte.</p>
     </div>
 
     <div class="card sub-card">
-      <div class="card-kicker">Entradas y transversales</div>
-      <h3>Home, Chollos y Transversales: páginas de entrada y vistas compartidas entre líneas</h3>
-      <p class="card-lead">Home (<code>HOM</code>) y Chollos (<code>CHO</code>) son los puntos de entrada de mayor volumen y tráfico, previos al funnel de producto. Transversales (<code>TRV</code>, sin sublíneas ni URL, con los 9 pasos) recoge lo que cruza todas las líneas. Disney, Escapadas y Actividades son líneas de producto y van en el bloque anterior. <b>Regla de códigos:</b> un código solo puede repetirse entre campos si designa lo mismo (<code>CHO</code> y <code>HOM</code> son línea y página a la vez). Si designa cosas distintas se renombra: la línea Escapadas es <code>EPA</code> (<code>ESC</code> queda para el paso Escaparate), la línea Transportes es <code>TRP</code> (<code>TRA</code> queda para el paso Selección de transporte) y los transfers son <code>TRP_TRF</code>.</p>
+      <div class="card-kicker">Entradas</div>
+      <h3>Home y Chollos: páginas de entrada previas al funnel de producto</h3>
+      <p class="card-lead">Home (<code>HOM</code>) y Chollos (<code>CHO</code>) son los puntos de entrada de mayor volumen y tráfico, previos al funnel de producto. Las páginas que cruzan todas las líneas (Transversales, <code>TRV</code>) no son pasos de funnel y tienen su propia sección (05). Disney, Escapadas y Actividades son líneas de producto y van en el bloque anterior. <b>Regla de códigos:</b> un código solo puede repetirse entre campos si designa lo mismo (<code>CHO</code> y <code>HOM</code> son línea y página a la vez). Si designa cosas distintas se renombra: la línea Escapadas es <code>EPA</code> (<code>ESC</code> queda para el paso Escaparate), la línea Transportes es <code>TRP</code> (<code>TRA</code> queda para el paso Selección de transporte) y los transfers son <code>TRP_TRF</code>.</p>
       <table class="matrix-table wide" id="matrix-table-oth">
         <thead id="thead-oth"></thead>
         <tbody id="matrix-body-oth"></tbody>
       </table>
-      <p class="hint-hover">💡 HOM y CHO solo tienen ESC: son puntos de entrada, sin CHK ni WAI. TRV trackea los 9 pasos.</p>
+      <p class="hint-hover">💡 HOM y CHO solo tienen ESC: son puntos de entrada, sin CHK ni WAI.</p>
     </div>
 
     <div class="card sub-card">
@@ -582,13 +596,14 @@
   <section id="diccionario">
     <div class="section-head">
       <div class="kicker">04 · Diccionario de páginas</div>
-      <h2>11 códigos de funnel de 3 letras cubren todas las líneas de negocio</h2>
-      <p>HOM y CHO son puntos de entrada previos al funnel trackeado; ESC (escaparate) pasa a ser el primer paso del funnel, como en el pipeline/roadmap de CRO Hub; el resto son los demás pasos del funnel estandarizado. <b>Criterio user-centric:</b> los nombres describen lo que el usuario ve o hace, no cómo cada línea organiza internamente su proceso.</p>
+      <h2><span id="dict-count">13</span> códigos de página de 3 letras cubren todas las líneas de negocio</h2>
+      <p>HOM y CHO son puntos de entrada previos al funnel trackeado; ESC (escaparate) pasa a ser el primer paso del funnel, como en el pipeline/roadmap de CRO Hub; el resto son los demás pasos del funnel estandarizado. LOG y ACC son páginas transversales: no son pasos del funnel, cruzan todas las líneas y se explican en la sección 05. <b>Criterio user-centric:</b> los nombres describen lo que el usuario ve o hace, no cómo cada línea organiza internamente su proceso.</p>
     </div>
     <div class="card dict-table-card">
       <div class="dict-legend">
         <span><span class="swatch entry"></span>Punto de entrada (HOM/CHO)</span>
         <span><span class="swatch step"></span>Paso del funnel</span>
+        <span><span class="swatch page"></span>Página transversal (LOG/ACC)</span>
       </div>
       <table class="dict-table">
         <thead>
@@ -625,37 +640,37 @@
               Listado de productos/opciones tras una búsqueda (incluye el searcher de Cruceros).
               <span class="note-inline">Opcional en CRU/GRV/PAQ (entrada directa a PDP vía campañas/orgánico). Obligatorio en VUE/HOT.</span>
             </td>
-            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H, CyE, SES), TRP (VUE, TRE, TRF, COC, FER), DIS, EPA (Escapadas), ACT, TRV, HOT</td>
+            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H, CyE, SES), TRP (VUE, TRE, TRF, COC, FER), DIS, EPA (Escapadas), ACT, HOT</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">PDP</span></td>
             <td class="name-cell">Ficha de producto</td>
             <td class="def-cell">Ficha de detalle de un crucero/paquete/hotel concreto.</td>
-            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H, CyE, SES), DIS, EPA (Escapadas), ACT, TRV, HOT (TRP no trackea este paso)</td>
+            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H, CyE, SES), DIS, EPA (Escapadas), ACT, HOT (TRP no trackea este paso)</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">CFG</span></td>
             <td class="name-cell">Configuración</td>
             <td class="def-cell">Elegir cabina, habitación o fechas dentro de un producto ya abierto.</td>
-            <td class="lines-cell">CRU, GRV, PAQ (CyE, SES), TRV</td>
+            <td class="lines-cell">CRU, GRV, PAQ (CyE, SES)</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">TRA</span></td>
             <td class="name-cell">Selección de transporte</td>
             <td class="def-cell">Elegir vuelo/transporte dentro de un paquete.</td>
-            <td class="lines-cell">PAQ (V+H, F+H, T+H), DIS, TRV</td>
+            <td class="lines-cell">PAQ (V+H, F+H, T+H), DIS</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">XTR</span></td>
             <td class="name-cell">Extras</td>
             <td class="def-cell">Complementos o add-ons del paquete.</td>
-            <td class="lines-cell">PAQ (V+H, F+H, T+H), DIS, EPA (Escapadas), TRV</td>
+            <td class="lines-cell">PAQ (V+H, F+H, T+H), DIS, EPA (Escapadas)</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">PRE</span></td>
             <td class="name-cell">Presupuesto</td>
             <td class="def-cell">Resumen o carrito antes de pagar.</td>
-            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H), DIS, EPA (Escapadas), TRV (TRP, ACT y HOT no trackean este paso)</td>
+            <td class="lines-cell">CRU, GRV, PAQ (V+H, F+H, T+H), DIS, EPA (Escapadas) (TRP, ACT y HOT no trackean este paso)</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">CHK</span></td>
@@ -670,14 +685,34 @@
             <td class="lines-cell">Todas salvo CHO y HOM</td>
           </tr>
         </tbody>
+        <tbody id="dict-body"></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- TRANSVERSALES -->
+  <section id="transversales">
+    <div class="section-head">
+      <div class="kicker">05 · Transversales (TRV)</div>
+      <h2>Páginas que no pertenecen a ninguna línea ni son un paso del funnel</h2>
+      <p>Transversales (<code style="font-family: ui-monospace, monospace;">TRV</code>) agrupa las páginas que cruzan todas las líneas de negocio. No tienen sublíneas ni pasos: no se ordenan en un recorrido, se describen una a una. Para identificar el test, la línea es <code style="font-family: ui-monospace, monospace;">TRV</code> y la página es el código de la página concreta. Hoy hay <b id="trv-count">2</b>; la lista irá creciendo.</p>
+    </div>
+    <div class="trv-grid" id="trv-grid"></div>
+    <div class="card seg-why">
+      <h4>Cómo se usan en la nomenclatura</h4>
+      <ul>
+        <li><b>No son pasos del funnel.</b> <code>LOG</code> y <code>ACC</code> no se añaden a la cabecera ESC → PLP → PDP → CFG → TRA → XTR → PRE → CHK → WAI ni a los eventos de funnel de la sección 08: el funnel se queda en 9 pasos.</li>
+        <li><b>Línea y página van juntas.</b> Estas páginas se usan con la línea <code>TRV</code>: <code>ALL|DES|TRV|LOG|ALL</code>. Combinarlas con otra línea (<code>CRU|LOG</code>) no tiene sentido, porque no pertenecen a ninguna.</li>
+        <li><b>Por qué <code>ACC</code>.</b> Tres letras, como el resto de códigos de página, y no choca con ningún código de línea o de página. Se descartaron <code>CTA</code> (mezcla de idiomas), <code>PER</code> y <code>MYA</code> (menos claros).</li>
+        <li><b>Esta lista puede crecer.</b> Una página transversal nueva se añade con una sola línea en el catálogo <code>TRANSVERSALES</code> del script: aparece sola en esta grilla, en el diccionario de la sección 04, en el desplegable de página del constructor y en los contadores, sin tocar el funnel.</li>
+      </ul>
     </div>
   </section>
 
   <!-- SEGMENTATION BUILDER -->
   <section id="segmentacion">
     <div class="section-head">
-      <div class="kicker">05 · Código de segmentación (tests A/B · estudios UX)</div>
+      <div class="kicker">06 · Código de segmentación (tests A/B · estudios UX)</div>
       <h2>SEGMENTO | DISPOSITIVO | LINEA[_SUBLINEA] | PAGINA | PAIS</h2>
       <p>Multiselección por posición, igual que en el uso real: cada campo admite varios valores separados por coma (ej. <code style="font-family: ui-monospace, monospace;">NEW|DES,TAB|CRU,PAQ_V+H,F+H|PLP|PT,ES,FR</code>). Selecciona uno o varios valores en cada desplegable para ver el resultado exacto. Debajo del constructor están las reglas del campo LINEA, la lista completa de valores posibles y las decisiones que hay detrás.</p>
     </div>
@@ -715,7 +750,7 @@
           <li><b><code>_ALL</code> significa «todas las sublíneas de la línea».</b> Solo existe en las líneas con varias sublíneas (<code>GRV_ALL</code>, <code>PAQ_ALL</code>, <code>TRP_ALL</code>). Es la misma idea que <code>ALL</code> en segmento, dispositivo y país («sin filtrar»), y es más claro que dejar la línea sola. Cuesta 4 caracteres y se escribe siempre, también en Grandes Viajes aunque casi siempre se testee entero, para que no haya una excepción que recordar.</li>
           <li><b>Paquetes se divide en dos grupos: <code>PAQ_OWN</code> (propios: V+H, F+H, T+H) y <code>PAQ_TER</code> (terceros: CyE, SES).</b> <code>PAQ_ALL</code> es la suma de los dos. Los grupos son atajos de las listas que el campo ya admite (<code>PAQ_OWN</code> = <code>PAQ_V+H,F+H,T+H</code>), así que no hace falta ningún mecanismo nuevo.</li>
           <li><b>Todos los códigos de sublínea y de grupo tienen tres letras</b> (<code>OWN</code>, <code>TER</code>, <code>ALL</code>, <code>VUE</code>, <code>COM</code>…), igual que los de línea y página. Se descartó <code>PRO</code> porque en el negocio significa producción, y <code>PROP</code> por no seguir esa regla de tres letras.</li>
-          <li><b>En un tracker se usa la sublínea concreta.</b> Un tracker mide un evento real, y un clic en el resumen de precios de vuelos no es comparable con uno de trenes. <code>_ALL</code> o un grupo solo valen si el elemento es idéntico en todas las sublíneas (por ejemplo, un banner global de la línea). El código de segmentación de un test, en cambio, sí usa <code>_ALL</code> o un grupo cuando la variante afecta a todo el alcance. Ver sección 06.</li>
+          <li><b>En un tracker se usa la sublínea concreta.</b> Un tracker mide un evento real, y un clic en el resumen de precios de vuelos no es comparable con uno de trenes. <code>_ALL</code> o un grupo solo valen si el elemento es idéntico en todas las sublíneas (por ejemplo, un banner global de la línea). El código de segmentación de un test, en cambio, sí usa <code>_ALL</code> o un grupo cuando la variante afecta a todo el alcance. Ver sección 07.</li>
           <li><b>Los registros antiguos no se reinterpretan.</b> Los tests y trackers ya creados mantienen su nombre; la nomenclatura nueva se aplica a lo que se cree a partir de ahora (equivalencias más abajo).</li>
         </ul>
       </div>
@@ -777,7 +812,7 @@
   <!-- TRACKER CONVENTION -->
   <section id="trackers">
     <div class="section-head">
-      <div class="kicker">06 · Convención de trackers (AB Tasty)</div>
+      <div class="kicker">07 · Convención de trackers (AB Tasty)</div>
       <h2>Reutiliza los mismos códigos de línea y dispositivo</h2>
       <p>El tracker de <code style="font-family: ui-monospace, monospace;">ABTastyClickTracking</code> mide una acción dentro de una variante ya montada — por eso no lleva página, país ni partner: esa segmentación ya la aporta la campaña donde vive el tracker.</p>
     </div>
@@ -792,7 +827,7 @@
         <p class="tracker-example">
           · El nombre va siempre <b>hardcodeado</b> como string literal fijo, nunca concatenado con datos que cambien (precio, código promo).<br>
           · <b>ACCION</b> no se limita a <code>CLIC</code>: también <code>VIEW</code>, <code>HOVER</code>, etc.<br>
-          · <b>Sublínea concreta:</b> en GRV, PAQ y TRP el tracker lleva la sublínea (<code>TRP_VUE</code>, <code>GRV_COM</code>), porque mide un evento real. <code>_ALL</code> o un grupo (<code>PAQ_OWN</code>) solo si el elemento es idéntico en todas las sublíneas. La línea sola es inválida (ver sección 05).<br>
+          · <b>Sublínea concreta:</b> en GRV, PAQ y TRP el tracker lleva la sublínea (<code>TRP_VUE</code>, <code>GRV_COM</code>), porque mide un evento real. <code>_ALL</code> o un grupo (<code>PAQ_OWN</code>) solo si el elemento es idéntico en todas las sublíneas. La línea sola es inválida (ver sección 06).<br>
           · Sin dedupe por defecto — AB Tasty ya separa visitantes de sesiones en su reporting.<br>
           · <b>Sin partner:</b> el tracker no identifica al partner (ni como prefijo ni en el nombre), porque la campaña ya lo aporta. El partner se identifica solo en el prefijo del ID de la hipótesis (<code>MEL-0254</code>); la línea del tracker usa la nomenclatura de funnel de siempre (<code>PAQ_V+H</code>).
         </p>
@@ -803,7 +838,7 @@
   <!-- FUNNEL EVENTS -->
   <section id="eventos">
     <div class="section-head">
-      <div class="kicker">07 · Eventos de funnel (AB Tasty · Quantum)</div>
+      <div class="kicker">08 · Eventos de funnel (AB Tasty · Quantum)</div>
       <h2>Un evento por paso del funnel, con el mismo nombre en las dos herramientas</h2>
       <p>Cada paso de cada funnel tiene un evento propio. Se nombra igual en AB Tasty y en Quantum para poder cruzar el análisis de los tests con el del rendimiento de la web. La lista se genera del mismo catálogo que la matriz de la sección 03.</p>
     </div>
@@ -818,7 +853,7 @@
         · <b id="ev-numlabel">Nº</b> <span id="ev-numrule"></span><br>
         · <b>PÁGINA</b> y <b>Nombre</b> salen del diccionario de la sección 04.<br>
         · El <b>dispositivo no va en el nombre</b>: se segmenta aparte en cada herramienta.<br>
-        · Sin <code>|</code>, para no confundirlos con los trackers de clic (sección 06) ni con el código de segmentación (sección 05).<br>
+        · Sin <code>|</code>, para no confundirlos con los trackers de clic (sección 07) ni con el código de segmentación (sección 06).<br>
         · No son pasos del funnel y quedan fuera: el guardado de presupuesto, el AOV y los pasos «GP».<br>
         · <code>GRV_ALL</code> y <code>TRP_ALL</code> agrupan los pasos de todas sus sublíneas, que son idénticos. En Paquetes no hay <code>PAQ_ALL</code>: propios y terceros tienen funnels distintos, así que se miden con <code>PAQ_OWN</code> y <code>PAQ_TER</code>.
       </p>
@@ -942,7 +977,7 @@
       { code: 'COC', name: 'Alquiler coches', url: 'logitravel.com/alquiler-coches/', steps: st('ESC PLP CHK WAI') },
       { code: 'FER', name: 'Ferries', url: 'logitravel.com/ferries/', steps: st('ESC PLP CHK WAI') }
     ]},
-    // cross: true = Home, Chollos y Transversales; se muestran en su propio bloque (no son una línea de producto)
+    // cross: true = Home y Chollos; se muestran en su propio bloque de entradas (no son una línea de producto)
     { line: 'HOM', name: 'Home', cross: true, tone: '#5f6b7a', subs: [
       { code: 'HOM', name: 'Home', url: 'logitravel.com', steps: st('ESC') }
     ]},
@@ -960,10 +995,16 @@
     ]},
     { line: 'ACT', name: 'Actividades', tone: '#0e8aa3', subs: [
       { code: 'ACT', name: 'Actividades', url: 'logitravel.com/actividades', steps: st('ESC PLP PDP CHK WAI') }
-    ]},
-    { line: 'TRV', name: 'Transversales', cross: true, tone: '#6d28d9', subs: [
-      { code: 'TRV', name: 'Transversales', url: '', steps: st('ESC PLP PDP CFG TRA XTR PRE CHK WAI') }
     ]}
+  ];
+
+  // Transversales (línea TRV): páginas que cruzan todas las líneas. No son pasos del funnel ni filas de la matriz:
+  // van en la sección 05 (grilla), en el diccionario (04) y en el desplegable de página del constructor (06).
+  // Para añadir una página transversal basta con una línea más aquí.
+  var TRV_COLOR = '#6d28d9';
+  var TRANSVERSALES = [
+    { code: 'LOG', name: 'Login', short: 'Login', def: 'Inicio de sesión y registro del usuario. Se puede llegar desde cualquier línea y en cualquier punto del recorrido.' },
+    { code: 'ACC', name: 'Mi cuenta', short: 'Mi cuenta', def: 'Área personal del usuario (account / my account): datos personales y reservas.' }
   ];
 
   // Partners: funnel heredado de las líneas contratadas (columna "Lineas contratadas por partners" del CSV, normalizada)
@@ -1086,7 +1127,7 @@
     // Línea sin agrupación justo después de un grupo con etiqueta: separador para que no parezca parte de él (HOT tras TRP_ALL).
     // Entre líneas sueltas consecutivas (HOT, DIS, EPA, ACT) no hace falta.
     if (!multi && !g.cross && prevWasGroup) addGroupLabel(tbody, { plain: true });
-    if (!g.cross) prevWasGroup = multi; // HOM, CHO y TRV van en otra tabla y no cuentan
+    if (!g.cross) prevWasGroup = multi; // HOM y CHO van en otra tabla y no cuentan
     // GRV y TRP: una etiqueta LINEA_ALL. PAQ no tiene PAQ_ALL: etiqueta PAQ_OWN y PAQ_TER sobre cada grupo
     if (multi && !g.groups) {
       addGroupLabel(tbody, {
@@ -1152,10 +1193,43 @@
   var pill = document.getElementById('pill-lines');
   if (pill) {
     var nSubs = ALL_KEYS.length;
-    pill.textContent = CATALOG.length + ' líneas · ' + nSubs + ' sublíneas · ' + PARTNERS.length + ' partners · Liverpool aparte';
+    // TRV es una línea más (sin sublíneas ni fila en la matriz), por eso suma 1 a las líneas
+    pill.textContent = (CATALOG.length + 1) + ' líneas · ' + nSubs + ' sublíneas · ' + PARTNERS.length + ' partners · Liverpool aparte';
   }
 
-  // Sección 07: eventos de funnel, generados del catálogo. Formato: LINEA[_SUBLINEA] - Nº - PÁGINA - Nombre
+  // Páginas transversales: grilla de la sección 05, filas del diccionario (04) y contadores
+  (function () {
+    var grid = document.getElementById('trv-grid');
+    var dict = document.getElementById('dict-body');
+    TRANSVERSALES.forEach(function (p) {
+      if (grid) {
+        var card = document.createElement('div');
+        card.className = 'card trv-card';
+        card.innerHTML =
+          '<div class="trv-card-head"><span class="trv-code" style="background:' + TRV_COLOR + ';">' + esc(p.code) + '</span>' +
+          '<span class="trv-name">' + esc(p.name) + '</span></div>' +
+          '<p class="trv-def">' + esc(p.def) + '</p>' +
+          '<code class="trv-seg">ALL|ALL|TRV|' + esc(p.code) + '|ALL</code>';
+        grid.appendChild(card);
+      }
+      if (dict) {
+        var tr = document.createElement('tr');
+        tr.className = 'page-row';
+        tr.innerHTML =
+          '<td><span class="code-badge">' + esc(p.code) + '</span></td>' +
+          '<td class="name-cell">' + esc(p.name) + '</td>' +
+          '<td class="def-cell">' + esc(p.def) + '</td>' +
+          '<td class="lines-cell">TRV · página transversal, fuera del funnel</td>';
+        dict.appendChild(tr);
+      }
+    });
+    var total = 11 + TRANSVERSALES.length; // 11 = páginas de entrada y funnel (HOM, CHO y los 9 pasos)
+    var n1 = document.getElementById('pill-pages'); if (n1) n1.textContent = total + ' códigos de página';
+    var n2 = document.getElementById('dict-count'); if (n2) n2.textContent = total;
+    var n3 = document.getElementById('trv-count'); if (n3) n3.textContent = TRANSVERSALES.length;
+  })();
+
+  // Sección 08: eventos de funnel, generados del catálogo. Formato: LINEA[_SUBLINEA] - Nº - PÁGINA - Nombre
   (function () {
     var grid = document.getElementById('events-grid');
     if (!grid) return;
@@ -1242,6 +1316,7 @@
           cards.push({ key: gk, name: g.groups[sub.group], color: color, ink: ink, steps: unionSteps(members) });
         }
         var k = subKey(g, sub);
+        if (!sub.steps.length) return; // TRV no tiene pasos de funnel: no genera eventos
         cards.push({ key: k, name: sub.name, color: color, ink: ink, steps: sub.steps });
       });
     });
@@ -1303,7 +1378,7 @@
     setMode(mode);
   })();
 
-  // Líneas, grupos y sublíneas disponibles en el constructor de segmentación (sección 05)
+  // Líneas, grupos y sublíneas disponibles en el constructor de segmentación (sección 06)
   // Las líneas con varias sublíneas (GRV, PAQ, TRP) nunca van solas: ofrecen LINEA_ALL (todas), y las sublíneas con `group`
   // (PAQ_OWN = propios, PAQ_TER = terceros) cuelgan de una agrupación que solo existe aquí, como atajo de lista.
   var LINEA_GROUPS = CATALOG.map(function (g) {
@@ -1323,6 +1398,8 @@
     }
     return { line: g.line, name: g.name, all: all, subs: subs };
   });
+  // TRV no está en el catálogo de la matriz (no tiene pasos), pero sí es una línea válida en el código de segmentación
+  LINEA_GROUPS.push({ line: 'TRV', name: 'Transversales', all: 'TRV', subs: [] });
 
   // opción: [valor, nombre, padre (solo grupos y sublíneas), código visible, tiene hijos, cuelga de un grupo]
   var LINEA_OPTIONS = [['ALL', 'Todas']];
@@ -1349,7 +1426,7 @@
     return parts.join(',');
   }
 
-  // Tabla de referencia de la sección 05: se genera del mismo catálogo que el constructor, para que nunca se desincronice
+  // Tabla de referencia de la sección 06: se genera del mismo catálogo que el constructor, para que nunca se desincronice
   (function () {
     var body = document.getElementById('linea-ref-body');
     if (!body) return;
@@ -1423,7 +1500,7 @@
       ['ALL', 'Todas'], ['HOM', 'Home'], ['CHO', 'Chollos'], ['ESC', 'Escaparate'], ['PLP', 'Listado'],
       ['PDP', 'Ficha producto'], ['CFG', 'Configuración'], ['TRA', 'Transporte'], ['XTR', 'Extras'],
       ['PRE', 'Presupuesto'], ['CHK', 'Checkout'], ['WAI', 'Wait']
-    ], selected: ['PDP'] },
+    ].concat(TRANSVERSALES.map(function (p) { return [p.code, p.short + ' (TRV)']; })), selected: ['PDP'] },
     { id: 'pais', label: 'País', options: [
       ['ALL', 'Todos'], ['ES', 'España'], ['PT', 'Portugal'], ['IT', 'Italia'], ['FR', 'Francia'], ['DE', 'Alemania']
     ], selected: ['ALL'] }
