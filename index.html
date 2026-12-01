@@ -289,6 +289,7 @@
 
   /* ---- Transversales (sección 05): grilla de páginas ---- */
   .trv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .trv-grid.entry-grid { grid-template-columns: repeat(2, 1fr); }
   .trv-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #6d28d9; }
   .trv-card-head { display: flex; align-items: center; gap: 10px; }
   .trv-code { font-family: ui-monospace, monospace; font-weight: 700; font-size: 12.5px; color: #fff; padding: 3px 9px; border-radius: 6px; letter-spacing: 0.02em; }
@@ -296,7 +297,7 @@
   .trv-def { margin: 0; font-size: 13px; color: var(--text-secondary); flex: 1; }
   .trv-seg { align-self: flex-start; font-family: ui-monospace, monospace; font-size: 12px; background: var(--page-plane); border: 1px solid var(--gridline); border-radius: 4px; padding: 2px 7px; color: var(--text-muted); }
   @media (max-width: 1000px) { .trv-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 640px) { .trv-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .trv-grid, .trv-grid.entry-grid { grid-template-columns: 1fr; } }
 
   /* ---- Segmentation reference tables (section 05) ---- */
   .ref-wrap { overflow-x: auto; }
@@ -553,13 +554,10 @@
 
     <div class="card sub-card">
       <div class="card-kicker">Entradas</div>
-      <h3>Home y Chollos: páginas de entrada previas al funnel de producto</h3>
-      <p class="card-lead">Home (<code>HOM</code>) y Chollos (<code>CHO</code>) son los puntos de entrada de mayor volumen y tráfico, previos al funnel de producto. Las páginas que cruzan todas las líneas (Transversales, <code>TRV</code>) no son pasos de funnel y tienen su propia sección (05). Disney, Escapadas y Actividades son líneas de producto y van en el bloque anterior. <b>Regla de códigos:</b> un código solo puede repetirse entre campos si designa lo mismo (<code>CHO</code> y <code>HOM</code> son línea y página a la vez). Si designa cosas distintas se renombra: la línea Escapadas es <code>EPA</code> (<code>ESC</code> queda para el paso Escaparate), la línea Transportes es <code>TRP</code> (<code>TRA</code> queda para el paso Selección de transporte) y los transfers son <code>TRP_TRF</code>.</p>
-      <table class="matrix-table wide" id="matrix-table-oth">
-        <thead id="thead-oth"></thead>
-        <tbody id="matrix-body-oth"></tbody>
-      </table>
-      <p class="hint-hover">💡 HOM y CHO solo tienen ESC: son puntos de entrada, sin CHK ni WAI.</p>
+      <h3>Home y Chollos: páginas de entrada, sin funnel</h3>
+      <p class="card-lead">Home (<code>HOM</code>) y Chollos (<code>CHO</code>) son los puntos de entrada de mayor volumen y tráfico, previos al funnel de producto. <b>No tienen pasos de funnel:</b> cada una es a la vez línea y página (<code>HOM|HOM</code>, <code>CHO|CHO</code>), por eso no se asignan al paso Escaparate. Las páginas que cruzan todas las líneas (Transversales, <code>TRV</code>) no son pasos de funnel y tienen su propia sección (05). Disney, Escapadas y Actividades son líneas de producto y van en el bloque anterior. <b>Regla de códigos:</b> un código solo puede repetirse entre campos si designa lo mismo (<code>CHO</code> y <code>HOM</code> son línea y página a la vez). Si designa cosas distintas se renombra: la línea Escapadas es <code>EPA</code> (<code>ESC</code> queda para el paso Escaparate), la línea Transportes es <code>TRP</code> (<code>TRA</code> queda para el paso Selección de transporte) y los transfers son <code>TRP_TRF</code>.</p>
+      <div class="trv-grid entry-grid" id="entry-grid"></div>
+      <p class="hint-hover">💡 HOM y CHO no tienen pasos (ni ESC, ni CHK, ni WAI): ESC queda solo para el Escaparate de los productos. Lo que se hace en el buscador de Home se mide en el funnel del producto (PLP en adelante); un test sobre el buscador de Home es un test de <code>HOM</code> con una acción como <code>CLIC - Buscar</code>.</p>
     </div>
 
     <div class="card sub-card">
@@ -597,11 +595,11 @@
     <div class="section-head">
       <div class="kicker">04 · Diccionario de páginas</div>
       <h2><span id="dict-count">13</span> códigos de página de 3 letras cubren todas las líneas de negocio</h2>
-      <p>HOM y CHO son puntos de entrada previos al funnel trackeado; ESC (escaparate) pasa a ser el primer paso del funnel, como en el pipeline/roadmap de CRO Hub; el resto son los demás pasos del funnel estandarizado. LOG y ACC son páginas transversales: no son pasos del funnel, cruzan todas las líneas y se explican en la sección 05. <b>Criterio user-centric:</b> los nombres describen lo que el usuario ve o hace, no cómo cada línea organiza internamente su proceso.</p>
+      <p>HOM y CHO son páginas de entrada previas al funnel trackeado y no tienen pasos (son línea y página a la vez); ESC (escaparate) es el primer paso del funnel de los productos, como en el pipeline/roadmap de CRO Hub; el resto son los demás pasos del funnel estandarizado. LOG y ACC son páginas transversales: no son pasos del funnel, cruzan todas las líneas y se explican en la sección 05. <b>Criterio user-centric:</b> los nombres describen lo que el usuario ve o hace, no cómo cada línea organiza internamente su proceso.</p>
     </div>
     <div class="card dict-table-card">
       <div class="dict-legend">
-        <span><span class="swatch entry"></span>Punto de entrada (HOM/CHO)</span>
+        <span><span class="swatch entry"></span>Página de entrada, sin funnel (HOM/CHO)</span>
         <span><span class="swatch step"></span>Paso del funnel</span>
         <span><span class="swatch page"></span>Página transversal (LOG/ACC)</span>
       </div>
@@ -619,13 +617,13 @@
             <td><span class="code-badge">HOM</span></td>
             <td class="name-cell">Home</td>
             <td class="def-cell">Home del site. Buscador propio y productos destacados; salto directo a PDP posible.</td>
-            <td class="lines-cell">Todas las líneas · punto de entrada</td>
+            <td class="lines-cell">HOM · línea y página a la vez, sin paso de funnel</td>
           </tr>
           <tr class="entry-row">
             <td><span class="code-badge">CHO</span></td>
             <td class="name-cell">Viajes Chollos</td>
             <td class="def-cell">Landing de alto valor y tráfico que redirige directo a fichas de producto (PDP).</td>
-            <td class="lines-cell">Todas las líneas · punto de entrada</td>
+            <td class="lines-cell">CHO · línea y página a la vez, sin paso de funnel</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">ESC</span></td>
@@ -977,12 +975,12 @@
       { code: 'COC', name: 'Alquiler coches', url: 'logitravel.com/alquiler-coches/', steps: st('ESC PLP CHK WAI') },
       { code: 'FER', name: 'Ferries', url: 'logitravel.com/ferries/', steps: st('ESC PLP CHK WAI') }
     ]},
-    // cross: true = Home y Chollos; se muestran en su propio bloque de entradas (no son una línea de producto)
-    { line: 'HOM', name: 'Home', cross: true, tone: '#5f6b7a', subs: [
-      { code: 'HOM', name: 'Home', url: 'logitravel.com', steps: st('ESC') }
+    // entry: true = Home y Chollos: páginas de entrada sin funnel (línea y página a la vez). Sin pasos: no salen en la matriz, se muestran en su propio bloque de tarjetas
+    { line: 'HOM', name: 'Home', entry: true, tone: '#5f6b7a', subs: [
+      { code: 'HOM', name: 'Home', url: 'logitravel.com', steps: [], def: 'Home del site. Buscador propio y productos destacados; salto directo a PDP posible.' }
     ]},
-    { line: 'CHO', name: 'Chollos', cross: true, tone: '#c0392b', subs: [
-      { code: 'CHO', name: 'Chollos', url: 'logitravel.com/viajes-chollos/', steps: st('ESC') }
+    { line: 'CHO', name: 'Chollos', entry: true, tone: '#c0392b', subs: [
+      { code: 'CHO', name: 'Chollos', url: 'logitravel.com/viajes-chollos/', steps: [], def: 'Landing de alto valor y tráfico que redirige directo a fichas de producto (PDP).' }
     ]},
     { line: 'HOT', name: 'Hoteles', subs: [
       { code: 'HOT', name: 'Hoteles', url: 'logitravel.com/hoteles/', steps: st('ESC PLP PDP CHK WAI') }
@@ -1097,10 +1095,9 @@
     HOT: 'PLP'
   };
 
-  fillHead('thead-main'); fillHead('thead-oth'); fillHead('thead-par'); fillHead('thead-biz');
+  fillHead('thead-main'); fillHead('thead-par'); fillHead('thead-biz');
   var bodyMain = document.getElementById('matrix-body');
-  var bodyOth = document.getElementById('matrix-body-oth');
-  var firstMain = true, firstOth = true;
+  var firstMain = true;
   // Fila con la etiqueta de una agrupación (GRV_ALL, PAQ_OWN…) que ocupa todo el ancho, sobre las filas que agrupa
   function addGroupLabel(tbody, o) {
     var tr = document.createElement('tr');
@@ -1119,15 +1116,16 @@
 
   var prevWasGroup = false;
   CATALOG.forEach(function (g) {
-    var tbody = g.cross ? bodyOth : bodyMain;
+    if (g.entry) return; // HOM y CHO no tienen pasos: van en tarjetas (entry-grid), no en la matriz
+    var tbody = bodyMain;
     var multi = g.subs.length > 1;
     var labelColor = g.tone || LINE_COLOR[g.line];
     var labelInk = g.tone ? '#ffffff' : LINE_INK[g.line];
     var emittedGroups = {};
     // Línea sin agrupación justo después de un grupo con etiqueta: separador para que no parezca parte de él (HOT tras TRP_ALL).
     // Entre líneas sueltas consecutivas (HOT, DIS, EPA, ACT) no hace falta.
-    if (!multi && !g.cross && prevWasGroup) addGroupLabel(tbody, { plain: true });
-    if (!g.cross) prevWasGroup = multi; // HOM y CHO van en otra tabla y no cuentan
+    if (!multi && prevWasGroup) addGroupLabel(tbody, { plain: true });
+    prevWasGroup = multi;
     // GRV y TRP: una etiqueta LINEA_ALL. PAQ no tiene PAQ_ALL: etiqueta PAQ_OWN y PAQ_TER sobre cada grupo
     if (multi && !g.groups) {
       addGroupLabel(tbody, {
@@ -1147,7 +1145,7 @@
           title: g.line + '_' + sub.group + ' agrupa las sublíneas de ' + g.groups[sub.group].toLowerCase()
         });
       }
-      var gap = isFirst && (g.cross ? !firstOth : !firstMain);
+      var gap = isFirst && !firstMain;
       addRow(tbody, {
         color: g.tone || LINE_COLOR[g.line], ink: g.tone ? '#ffffff' : LINE_INK[g.line],
         chip: key, name: sub.name, sub: multi ? g.name + (sub.group === 'TER' ? ' · Terceros' : '') : '',
@@ -1156,7 +1154,7 @@
         steps: toSet(sub.steps), gap: gap,
         optPlp: isOptPlp(key), dispo: DISPO_STEP[key]
       });
-      if (isFirst) { if (g.cross) firstOth = false; else firstMain = false; }
+      if (isFirst) firstMain = false;
     });
   });
 
@@ -1196,6 +1194,24 @@
     // TRV es una línea más (sin sublíneas ni fila en la matriz), por eso suma 1 a las líneas
     pill.textContent = (CATALOG.length + 1) + ' líneas · ' + nSubs + ' sublíneas · ' + PARTNERS.length + ' partners · Liverpool aparte';
   }
+
+  // Entradas sin funnel (HOM, CHO): tarjetas de la sección 03. Línea y página a la vez, sin pasos
+  (function () {
+    var grid = document.getElementById('entry-grid');
+    if (!grid) return;
+    CATALOG.filter(function (g) { return g.entry; }).forEach(function (g) {
+      var sub = g.subs[0];
+      var card = document.createElement('div');
+      card.className = 'card trv-card';
+      card.style.borderTopColor = g.tone;
+      card.innerHTML =
+        '<div class="trv-card-head"><span class="trv-code" style="background:' + g.tone + ';">' + esc(g.line) + '</span>' +
+        '<span class="trv-name">' + esc(g.name) + '</span><span class="chip">Sin pasos de funnel</span></div>' +
+        '<p class="trv-def">' + esc(sub.def) + '</p>' +
+        '<code class="trv-seg">ALL|ALL|' + esc(g.line) + '|' + esc(g.line) + '|ALL</code>';
+      grid.appendChild(card);
+    });
+  })();
 
   // Páginas transversales: grilla de la sección 05, filas del diccionario (04) y contadores
   (function () {
@@ -1316,7 +1332,8 @@
           cards.push({ key: gk, name: g.groups[sub.group], color: color, ink: ink, steps: unionSteps(members) });
         }
         var k = subKey(g, sub);
-        if (!sub.steps.length) return; // TRV no tiene pasos de funnel: no genera eventos
+        if (g.entry) { cards.push({ key: k, name: sub.name, color: color, ink: ink, steps: [], entry: true, note: 'Página de entrada sin funnel: el evento no lleva número ni paso.' }); return; }
+        if (!sub.steps.length) return; // sin pasos de funnel: no genera eventos
         cards.push({ key: k, name: sub.name, color: color, ink: ink, steps: sub.steps });
       });
     });
@@ -1327,7 +1344,7 @@
     function renderCards() {
       grid.innerHTML = '';
       cards.forEach(function (c) {
-        var events = eventsFor(c.key, c.steps);
+        var events = c.entry ? [c.key + ' - ' + c.name] : eventsFor(c.key, c.steps);
         var card = document.createElement('div');
         card.className = 'card event-card';
         card.innerHTML =
