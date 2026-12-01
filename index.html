@@ -428,6 +428,42 @@
   .ev-mode-desc .con { color: #a06600; }
   .ev-note { margin: 10px 0 0; font-size: 11.5px; color: #a06600; background: #fff7db; border: 1px solid #f3e2ac; border-radius: 6px; padding: 6px 9px; }
   @media (max-width: 1000px) { .event-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---- Cómo se reconoce cada paso (sección 08) ---- */
+  .det-block { margin-top: 40px; }
+  .det-block > h3 { margin: 0 0 6px; font-size: 18px; }
+  .det-block > .det-lead { margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; max-width: 900px; }
+  .det-info { margin-bottom: 16px; }
+  .det-info code, .det-table code { font-family: ui-monospace, monospace; font-size: 12px; background: var(--page-plane); border: 1px solid var(--gridline); border-radius: 4px; padding: 1px 5px; }
+  .det-info ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+  .det-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .det-progress { font-size: 12.5px; color: var(--text-secondary); }
+  .det-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
+  .det-card { padding: 16px 18px; }
+  .det-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 4px; }
+  .det-head .ev-name { flex: 1; font-size: 12.5px; color: var(--text-secondary); min-width: 0; }
+  .det-head .ev-count { font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .det-ctx { font-size: 11.5px; color: var(--text-secondary); margin: 0 0 10px; line-height: 1.7; }
+  .det-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .det-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 4px 6px; border-bottom: 1px solid var(--gridline); }
+  .det-table td { padding: 6px; vertical-align: top; border-bottom: 1px solid var(--gridline); }
+  .det-table tr:last-child td { border-bottom: none; }
+  .det-step { font-family: ui-monospace, monospace; font-weight: 800; white-space: nowrap; }
+  .det-step small { display: block; font-family: inherit; font-weight: 500; font-size: 10.5px; color: var(--text-muted); }
+  .det-cond { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .det-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; white-space: nowrap; letter-spacing: 0.02em; }
+  .det-badge.url { background: #e3effa; color: #0b4f86; }
+  .det-badge.dl { background: #efe6fb; color: #5b21b6; }
+  .det-badge.urldl { background: #fde9c7; color: #8a5a00; }
+  .det-badge.warn { background: #fde2e0; color: #a1261b; }
+  .det-warn { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #7a1d14; background: #fdeceb; border: 1px solid #f3c2bd; border-radius: 6px; padding: 6px 9px; }
+  .det-badge.ok { background: #dff3e1; color: #14602a; }
+  .det-ok { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #14602a; background: #eef8ef; border: 1px solid #bfe3c5; border-radius: 6px; padding: 6px 9px; }
+  .det-badge.todo { background: #ececea; color: #6b6a66; }
+  .det-old { color: var(--text-muted); font-size: 11px; font-family: ui-monospace, monospace; }
+  .det-todo { color: var(--text-muted); font-style: italic; }
+  .det-note { margin: 10px 0 0; font-size: 11.5px; color: #a06600; background: #fff7db; border: 1px solid #f3e2ac; border-radius: 6px; padding: 6px 9px; line-height: 1.5; }
+  @media (max-width: 1000px) { .det-grid { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .event-grid { grid-template-columns: 1fr; } }
 
   footer.next-steps {
@@ -857,6 +893,26 @@
       </p>
     </div>
     <div class="event-grid" id="events-grid"></div>
+
+    <!-- CÓMO SE RECONOCE CADA PASO -->
+    <div class="det-block" id="deteccion">
+      <h3>Cómo se reconoce cada paso en cada línea de negocio</h3>
+      <p class="det-lead">Para lanzar el evento de un paso hay que detectarlo en la web. A veces basta la <b>URL</b>; otras hace falta el <b>data layer</b> (<code>toolfactoryDataLayer.Page</code>); y en otros casos, como el checkout, la URL es la misma en todas las líneas y lo que cambia es el data layer. Se parte de las reglas del script de AB Tasty (nomenclatura antigua, columna «Antes») y se va completando lo que falta.</p>
+      <div class="card det-info">
+        <h4>Cómo se lee</h4>
+        <ul>
+          <li><span class="det-badge url">URL</span> la ruta de la página contiene ese fragmento (se compara en minúsculas). <span class="det-badge dl">DL</span> basta una condición del data layer. <span class="det-badge urldl">URL + DL</span> hacen falta las dos. <span class="det-badge todo">Por completar</span> aún sin regla.</li>
+          <li>Campos del data layer (<code>toolfactoryDataLayer.Page</code>): <code>LineOfBusiness</code> (línea), <code>ProductType</code> (subproducto, p. ej. en Paquetes), <code>PageTypeName</code> y <code>PageLayout</code> (tipo de página). Todas las reglas de una tarjeta se evalúan solo dentro de su <code>LineOfBusiness</code>.</li>
+          <li><b>CHK y WAI</b> comparten URL en todas las líneas (<code>/checkoutdetails</code> y <code>/wait</code>): se distinguen únicamente por el data layer.</li>
+          <li>El script aplica la <b>primera regla que coincide</b>, así que el orden importa (p. ej. en Grandes Viajes la ficha se evalúa por data layer antes que las URLs <code>/circuitssaleprocess/…</code>).</li>
+        </ul>
+      </div>
+      <div class="det-toolbar">
+        <div class="view-toggle" id="det-filter" role="group" aria-label="Filtro de reglas"></div>
+        <span class="det-progress" id="det-progress"></span>
+      </div>
+      <div class="det-grid" id="det-grid"></div>
+    </div>
   </section>
 
   <footer class="next-steps card">
@@ -1393,6 +1449,195 @@
       toggle.appendChild(b);
     });
     setMode(mode);
+  })();
+
+  // Sección 08: cómo se reconoce cada paso (URL y/o data layer). Fuente: reglas del script de AB Tasty (nomenclatura antigua).
+  // Para completar un paso basta editar DET: {m:'url'|'dl'|'urldl', url:'fragmento', dl:['Campo = Valor'], old:'tracker antiguo'}.
+  // Lo que no tiene regla se muestra como «Por completar».
+  (function () {
+    var grid = document.getElementById('det-grid');
+    if (!grid) return;
+    function U(url, old) { return { m: 'url', url: url, old: old }; }
+    function D(dl, old) { return { m: 'dl', dl: dl, old: old }; }
+    function UD(url, dl, old) { return { m: 'urldl', url: url, dl: dl, old: old }; }
+    function CHK(lob, prod, old) { return UD('/checkoutdetails', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old); }
+    function WAI(lob, prod, old) { return UD('/wait', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old); }
+    var BOOKING = '/circuitssaleprocess/transactional/bookingdetail';
+    var GV_PDP = ['PageTypeName = Product', 'PageLayout = Product'];
+
+    function grv(lob, label, plp) {
+      var s = {
+        PDP: D(GV_PDP, 'GV - ' + label + ' - 1-Ficha producto'),
+        CFG: UD('/circuitssaleprocess/transactional', ['PageTypeName = Availability'], 'GV - ' + label + ' - 2-Disponibilidad'),
+        PRE: U(BOOKING, 'GV - ' + label + ' - 3-Presupuesto'),
+        CHK: CHK(lob, null, 'GV - ' + label + ' - 4-Checkout'),
+        WAI: WAI(lob, null, 'GV - ' + label + ' - 5-Wait')
+      };
+      if (plp) s.PLP = U(plp, 'GV - 0-Searcher');
+      return { lob: lob, steps: s };
+    }
+    function paq(prod, label) {
+      return { lob: 'Packages', prod: prod, steps: {
+        PLP: U('/availabilitymaterial', 'PAQ - ' + label + ' - 1-Disponibilidad'),
+        PDP: U('/hotelmaterial', 'PAQ - ' + label + ' - 2-Ficha hotel'),
+        TRA: U('/transportmaterial', 'PAQ - ' + label + ' - 3-Transporte'),
+        XTR: U('/extrasmaterial', 'PAQ - ' + label + ' - 4-Extras'),
+        PRE: U('/bookingdetailsmaterial', 'PAQ - ' + label + ' - 5-Presupuesto'),
+        CHK: CHK('Packages', prod, 'PAQ - ' + label + ' - 6-Checkout'),
+        WAI: WAI('Packages', prod, 'PAQ - ' + label + ' - 7-Wait')
+      }};
+    }
+    function ttoo() {
+      return { lob: 'Packages', prod: 'ttoopackage_flight',
+        note: 'CyE y SES comparten ProductType (ttoopackage_flight): con las reglas actuales no se distinguen. El script antiguo solo tiene Destino (/ttoo-saleprocess/destination) y Oferta (/ttoo-saleprocess/offers); falta confirmar a qué pasos nuevos (PLP, PDP, CFG) equivalen y cómo se separa CyE de SES.',
+        steps: {
+          CHK: CHK('Packages', 'ttoopackage_flight', 'PAQ - TTOO - 3-Checkout'),
+          WAI: WAI('Packages', 'ttoopackage_flight', 'PAQ - TTOO - 4-Wait')
+        }};
+    }
+    function trp(lob, plp, label) {
+      var s = { CHK: CHK(lob, null, 'TRX - ' + label + ' - 3-Checkout'), WAI: WAI(lob, null, 'TRX - ' + label + ' - 4-Wait') };
+      if (plp) s.PLP = plp;
+      return { lob: lob, steps: s };
+    }
+
+    var DET = {
+      'CRU': { lob: 'Cruises', steps: {
+        PLP: U('/cruisesshowcase/searcher', 'CRU - 0-Searcher'),
+        PDP: D(['PageTypeName = Product'], 'CRU - 1-Ficha crucero'),        CFG: UD('/cruisesshowcase/quote', ['PageTypeName = Availability'], 'CRU - 2-Disponibilidad'),
+        PRE: U('/cruisesnav/pricesummary', 'CRU - 3-Presupuesto'),
+        CHK: CHK('Cruises', null, 'CRU - 4-Checkout'),
+        WAI: WAI('Cruises', null, 'CRU - 5-Wait')
+      }},
+      'GRV_COM': grv('Combinados', 'Combinados', null),
+      'GRV_CIR': grv('Circuits', 'Circuitos', '/holidaytoursalex/results'),
+      'GRV_RUT': grv('RutasEnCoche', 'RutasEnCoche', null),
+      'PAQ_V+H': paq('FlightHotel', 'V+H'),
+      'PAQ_F+H': paq('FerryHotel', 'F+H'),
+      'PAQ_T+H': paq('TrainHotel', 'T+H'),
+      'PAQ_CyE': ttoo(),
+      'PAQ_SES': ttoo(),
+      'TRP_VUE': trp('Flights', D(['PageTypeName = Availability'], 'TRX - Vuelos - 1-Disponibilidad'), 'Vuelos'),
+      'TRP_TRE': trp('Trains', D(['PageTypeName = AvailabilityCity'], 'TRX - Tren - 1-Disponibilidad'), 'Tren'),
+      'TRP_TRF': { lob: null, steps: {} },
+      'TRP_COC': trp('Cars', U('/carssaleprocess/availability', 'TRX - Coches - 1-Disponibilidad'), 'Coches'),
+      'TRP_FER': trp('Ferries', U('/ferriessaleprocess/ferriesavailability', 'TRX - Ferries - 1-Disponibilidad'), 'Ferries'),
+      'HOT': { lob: 'Hotels', alt: 'Coast', note: 'El script antiguo aplica estas mismas reglas a LineOfBusiness = Coast. Falta confirmar si Coast se considera Hoteles o es otra línea.', steps: {
+        PLP: U('/hotels/results', 'HOT - 0 - Disponibilidad'),
+        PDP: D(['PageTypeName = HotelDetail', 'PageLayout = Product'], 'HOT - 1 - Ficha hotel'),
+        CHK: CHK('Hotels', null, 'HOT - 2 - Checkout'),
+        WAI: WAI('Hotels', null, 'HOT - 3 - Wait')
+      }},
+      'DIS': { lob: null, steps: {} },
+      'EPA': { lob: 'Escapades', lobSource: 'solo aparece en el multiplicador de precio del script', steps: {} },
+      'ACT': { lob: 'Activities', lobSource: 'solo aparece en el multiplicador de precio del script', steps: {} }
+    };
+    // Reglas con dudas: se marcan «Re-chequear» en la tabla (warn = texto del aviso)
+    DET['CRU'].steps.PDP.warn = 'Re-chequear: en una ficha de crucero real el data layer trae LineOfBusiness = Cruises, ProductType = Cruise, PageTypeName = Product y PageLayout = Product. La regla heredada solo mira PageTypeName = Product y puede ser demasiado laxa. Hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel de Cruceros.';
+    // Reglas verificadas en la web real (ok = texto de la verificación)
+    // Grandes Viajes: la regla de PDP es común a las tres sublíneas y no mira la URL
+    ['GRV_COM', 'GRV_CIR', 'GRV_RUT'].forEach(function (k) {
+      DET[k].steps.PDP.warn = 'Re-chequear: hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel (listado, disponibilidad, presupuesto, checkout). No lleva URL y se evalúa antes que las reglas de URL, así que cualquier página de esta línea con PageTypeName = Product y PageLayout = Product contaría como PDP.';
+    });
+    DET['GRV_COM'].steps.PDP.warn += ' Falta comprobar que las demás páginas no la cumplen.';
+    // Notas extra por tarjeta
+    DET['TRP_VUE'].note = 'El script antiguo también detecta Presupuesto (' + BOOKING + ') en todos los TRP, pero en la nomenclatura nueva TRP no tiene paso PRE.';
+    DET['TRP_TRF'].note = 'Transfers no aparece en el script de AB Tasty: falta todo.';
+    DET['DIS'].note = 'Disney no aparece en el script de AB Tasty: falta todo (incluido su LineOfBusiness).';
+    DET['EPA'].note = 'Escapadas y Actividades solo aparecen en el script en el multiplicador de precio; no tienen reglas de pasos.';
+    DET['ACT'].note = DET['EPA'].note;
+
+    // Entradas y transversales: página, no paso
+    var PAGES = [
+      { key: 'HOM', name: 'Home', color: '#5f6b7a', label: 'Página' },
+      { key: 'CHO', name: 'Chollos', color: '#c0392b', label: 'Página' }
+    ];
+    TRANSVERSALES.forEach(function (t) { PAGES.push({ key: 'TRV · ' + t.code, name: t.name, color: TRV_COLOR, label: 'Página' }); });
+
+    var METHOD_LABEL = { url: 'URL', dl: 'DL', urldl: 'URL + DL' };
+    function condHtml(r) {
+      if (!r) return '<span class="det-badge todo">Por completar</span>';
+      var parts = ['<span class="det-badge ' + r.m + '">' + METHOD_LABEL[r.m] + '</span>'];
+      if (r.url) parts.push('<code>' + esc(r.url) + '</code>');
+      (r.dl || []).forEach(function (c) { parts.push('<code>' + esc(c) + '</code>'); });
+      if (r.warn) parts.push('<span class="det-badge warn">⚠ Re-chequear</span>');
+      if (r.ok) parts.push('<span class="det-badge ok">✓ Verificado</span>');
+      return '<div class="det-cond">' + parts.join('') + '</div>' + (r.warn ? '<p class="det-warn">' + esc(r.warn) + '</p>' : '') + (r.ok ? '<p class="det-ok">' + esc(r.ok) + '</p>' : '');
+    }
+
+    // Tarjetas: una por sublínea concreta (en el orden del catálogo), luego entradas y transversales
+    var cards = [];
+    CATALOG.forEach(function (g) {
+      if (g.entry) return;
+      var color = g.tone || LINE_COLOR[g.line];
+      var ink = g.tone ? '#ffffff' : LINE_INK[g.line];
+      g.subs.forEach(function (sub) {
+        var k = subKey(g, sub);
+        var d = DET[k] || { lob: null, steps: {} };
+        cards.push({ key: k, name: sub.name, color: color, ink: ink, d: d, steps: sub.steps });
+      });
+    });
+    PAGES.forEach(function (p) {
+      cards.push({ key: p.key, name: p.name, color: p.color, ink: '#ffffff', d: { lob: null, steps: {} }, steps: ['PAGE'], page: true,
+        note: 'Pendiente de definir cómo se reconoce (URL, data layer o ambos).' });
+    });
+
+    var filter = 'all';
+    var FILTERS = [['all', 'Todo'], ['todo', 'Solo por completar']];
+    var filterEl = document.getElementById('det-filter');
+    var progEl = document.getElementById('det-progress');
+
+    function render() {
+      grid.innerHTML = '';
+      var total = 0, done = 0;
+      cards.forEach(function (c) {
+        var rows = [];
+        var cDone = 0;
+        c.steps.forEach(function (s) {
+          var r = c.page ? null : c.d.steps[s];
+          total++; if (r) { done++; cDone++; }
+          if (filter === 'todo' && r) return;
+          var label = c.page ? 'Página' : (SHORT_LABEL[s] || s);
+          rows.push('<tr><td><span class="det-step">' + esc(c.page ? '—' : s) + '<small>' + esc(label) + '</small></span></td>' +
+            '<td>' + (r ? condHtml(r) : '<span class="det-todo">Por completar</span>') + '</td>' +
+            '<td class="det-old">' + (r && r.old ? esc(r.old) : '') + '</td></tr>');
+        });
+        if (filter === 'todo' && !rows.length) return;
+        var ctx = '';
+        if (c.d.lob) ctx = '<code>LineOfBusiness = ' + esc(c.d.lob) + '</code>' + (c.d.alt ? ' (y <code>' + esc(c.d.alt) + '</code>)' : '') +
+          (c.d.prod ? ' · <code>ProductType = ' + esc(c.d.prod) + '</code>' : '');
+        else if (!c.page) ctx = '<span class="det-todo">LineOfBusiness por confirmar</span>';
+        var card = document.createElement('div');
+        card.className = 'card det-card';
+        card.innerHTML =
+          '<div class="det-head">' +
+            '<span class="row-head-code" style="background:' + c.color + '; color:' + c.ink + ';">' + esc(c.key) + '</span>' +
+            '<span class="ev-name">' + esc(c.name) + '</span>' +
+            '<span class="ev-count">' + (c.page ? '' : cDone + ' de ' + c.steps.length + ' pasos') + '</span>' +
+          '</div>' +
+          (ctx ? '<p class="det-ctx">' + ctx + '</p>' : '') +
+          '<table class="det-table"><thead><tr><th>Paso</th><th>Cómo se reconoce</th><th>Antes</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+          (c.d.note || c.note ? '<p class="det-note">' + esc(c.d.note || c.note) + '</p>' : '');
+        grid.appendChild(card);
+      });
+      var pending = cards.filter(function (c) { return !c.page; });
+      var pt = 0, pd = 0;
+      pending.forEach(function (c) { c.steps.forEach(function (s) { pt++; if (c.d.steps[s]) pd++; }); });
+      progEl.textContent = pd + ' de ' + pt + ' pasos con regla · ' + (pt - pd) + ' por completar (más ' + PAGES.length + ' páginas de entrada y transversales)';
+    }
+
+    FILTERS.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = f[1]; b.setAttribute('data-f', f[0]);
+      b.addEventListener('click', function () {
+        filter = f[0];
+        [].slice.call(filterEl.querySelectorAll('button')).forEach(function (x) { x.classList.toggle('active', x === b); });
+        render();
+      });
+      if (f[0] === filter) b.classList.add('active');
+      filterEl.appendChild(b);
+    });
+    render();
   })();
 
   // Líneas, grupos y sublíneas disponibles en el constructor de segmentación (sección 06)
