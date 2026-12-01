@@ -445,6 +445,10 @@
   .det-head .ev-name { flex: 1; font-size: 12.5px; color: var(--text-secondary); min-width: 0; }
   .det-head .ev-count { font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
   .det-ctx { font-size: 11.5px; color: var(--text-secondary); margin: 0 0 10px; line-height: 1.7; }
+  .det-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 12px; padding: 8px 10px; background: var(--brand-subtle); border-left: 3px solid var(--brand); border-radius: 6px; font-size: 12px; }
+  .det-filter-label { flex-basis: 100%; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--brand); }
+  .det-filter code { background: #fff; font-weight: 600; }
+  .det-why { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); line-height: 1.4; }
   .det-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .det-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 4px 6px; border-bottom: 1px solid var(--gridline); }
   .det-table td { padding: 6px; vertical-align: top; border-bottom: 1px solid var(--gridline); }
@@ -1439,6 +1443,7 @@
       document.getElementById('ev-numlabel').textContent = d.numLabel;
       document.getElementById('ev-numrule').textContent = d.numRule;
       renderCards();
+      if (window.__detRender) window.__detRender(); // la detección de pasos usa la misma numeración
     }
 
     MODE_ORDER.forEach(function (m) {
@@ -1449,6 +1454,8 @@
       b.addEventListener('click', function () { setMode(m); });
       toggle.appendChild(b);
     });
+    // API para el bloque «Cómo se reconoce cada paso»: mismos nombres y misma numeración que las tarjetas de eventos
+    window.__ev = { num: stepNumber };
     setMode(mode);
   })();
 
@@ -1460,9 +1467,12 @@
     if (!grid) return;
     function U(url, old) { return { m: 'url', url: url, old: old }; }
     function D(dl, old) { return { m: 'dl', dl: dl, old: old }; }
-    function UD(url, dl, old) { return { m: 'urldl', url: url, dl: dl, old: old }; }
-    function CHK(lob, prod, old) { return UD('/checkoutdetails', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old); }
-    function WAI(lob, prod, old) { return UD('/wait', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old); }
+    function UD(url, dl, old, why) { return { m: 'urldl', url: url, dl: dl, old: old, why: why }; }
+    var WHY_COMMON = 'La URL es común a todas las líneas: la distingue el data layer.';
+    function CHK(lob, prod, old) { return UD('/checkoutdetails', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old, WHY_COMMON); }
+    function WAI(lob, prod, old) { return UD('/wait', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old, WHY_COMMON); }
+    var WHY_PAQ = 'La URL es la misma en V+H, F+H y T+H: las distingue ProductType.';
+    function UP(url, prod, old) { return UD(url, ['ProductType = ' + prod], old, WHY_PAQ); }
     var BOOKING = '/circuitssaleprocess/transactional/bookingdetail';
     var GV_PDP = ['PageTypeName = Product', 'PageLayout = Product'];
 
@@ -1479,11 +1489,11 @@
     }
     function paq(prod, label) {
       return { lob: 'Packages', prod: prod, steps: {
-        PLP: U('/availabilitymaterial', 'PAQ - ' + label + ' - 1-Disponibilidad'),
-        PDP: U('/hotelmaterial', 'PAQ - ' + label + ' - 2-Ficha hotel'),
-        TRA: U('/transportmaterial', 'PAQ - ' + label + ' - 3-Transporte'),
-        XTR: U('/extrasmaterial', 'PAQ - ' + label + ' - 4-Extras'),
-        PRE: U('/bookingdetailsmaterial', 'PAQ - ' + label + ' - 5-Presupuesto'),
+        PLP: UP('/availabilitymaterial', prod, 'PAQ - ' + label + ' - 1-Disponibilidad'),
+        PDP: UP('/hotelmaterial', prod, 'PAQ - ' + label + ' - 2-Ficha hotel'),
+        TRA: UP('/transportmaterial', prod, 'PAQ - ' + label + ' - 3-Transporte'),
+        XTR: UP('/extrasmaterial', prod, 'PAQ - ' + label + ' - 4-Extras'),
+        PRE: UP('/bookingdetailsmaterial', prod, 'PAQ - ' + label + ' - 5-Presupuesto'),
         CHK: CHK('Packages', prod, 'PAQ - ' + label + ' - 6-Checkout'),
         WAI: WAI('Packages', prod, 'PAQ - ' + label + ' - 7-Wait')
       }};
@@ -1533,10 +1543,7 @@
       'EPA': { lob: 'Escapades', lobSource: 'solo aparece en el multiplicador de precio del script', steps: {} },
       'ACT': { lob: 'Activities', lobSource: 'solo aparece en el multiplicador de precio del script', steps: {} }
     };
-    // Reglas con dudas: se marcan «Re-chequear» en la tabla (warn = texto del aviso)
-    DET['CRU'].steps.PDP.warn = 'Re-chequear: en una ficha de crucero real el data layer trae LineOfBusiness = Cruises, ProductType = Cruise, PageTypeName = Product y PageLayout = Product. La regla heredada solo mira PageTypeName = Product y puede ser demasiado laxa. Hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel de Cruceros.';
-    // Reglas verificadas en la web real (ok = texto de la verificación)
-    // Grandes Viajes: la regla de PDP es común a las tres sublíneas y no mira la URL
+    // Reglas con dudas: se marcan «Re-chequear» en la tabla (r.warn = texto del aviso). Ahora mismo no hay ninguna.
     // GRV_ALL: las tres sublíneas agregadas. Mismas reglas; LineOfBusiness puede ser cualquiera de las tres
     var GRV_LOBS = 'Combinados | Circuits | RutasEnCoche';
     DET['GRV_ALL'] = { lob: GRV_LOBS, all: true,
@@ -1546,27 +1553,23 @@
         PDP: D(GV_PDP, 'GV - 1-Ficha producto'),
         CFG: UD('/circuitssaleprocess/transactional', ['PageTypeName = Availability'], 'GV - 2-Disponibilidad'),
         PRE: U(BOOKING, 'GV - 3-Presupuesto'),
-        CHK: UD('/checkoutdetails', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 4-Checkout'),
-        WAI: UD('/wait', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 5-Wait')
+        CHK: UD('/checkoutdetails', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 4-Checkout', WHY_COMMON),
+        WAI: UD('/wait', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 5-Wait', WHY_COMMON)
       }};
+    DET['GRV_ALL'].steps.PLP.partial = 'Solo definido para Circuitos (LineOfBusiness = Circuits). Combinados y Rutas en coche: por completar.';
     // PAQ_OWN: V+H, F+H y T+H agregados. Mismas URL; cambia solo ProductType
     var PAQ_PRODS = 'FlightHotel | FerryHotel | TrainHotel';
     DET['PAQ_OWN'] = { lob: 'Packages', prod: PAQ_PRODS, all: true,
       note: 'Vista agregada: no es un valor del data layer. El evento se lanza en cualquiera de los tres paquetes propios (en el script antiguo, el evento conjunto «PAQ - Paso»). Para segmentar uno solo, usa su tarjeta (PAQ_V+H, PAQ_F+H, PAQ_T+H).',
       steps: {
-        PLP: U('/availabilitymaterial', 'PAQ - 1-Disponibilidad'),
-        PDP: U('/hotelmaterial', 'PAQ - 2-Ficha hotel'),
-        TRA: U('/transportmaterial', 'PAQ - 3-Transporte'),
-        XTR: U('/extrasmaterial', 'PAQ - 4-Extras'),
-        PRE: U('/bookingdetailsmaterial', 'PAQ - 5-Presupuesto'),
-        CHK: UD('/checkoutdetails', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 6-Checkout'),
-        WAI: UD('/wait', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 7-Wait')
+        PLP: UP('/availabilitymaterial', PAQ_PRODS, 'PAQ - 1-Disponibilidad'),
+        PDP: UP('/hotelmaterial', PAQ_PRODS, 'PAQ - 2-Ficha hotel'),
+        TRA: UP('/transportmaterial', PAQ_PRODS, 'PAQ - 3-Transporte'),
+        XTR: UP('/extrasmaterial', PAQ_PRODS, 'PAQ - 4-Extras'),
+        PRE: UP('/bookingdetailsmaterial', PAQ_PRODS, 'PAQ - 5-Presupuesto'),
+        CHK: UD('/checkoutdetails', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 6-Checkout', WHY_COMMON),
+        WAI: UD('/wait', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 7-Wait', WHY_COMMON)
       }};
-    DET['GRV_ALL'].steps.PLP.partial = 'Solo definido para Circuitos (LineOfBusiness = Circuits). Combinados y Rutas en coche: por completar.';
-    ['GRV_ALL', 'GRV_COM', 'GRV_CIR', 'GRV_RUT'].forEach(function (k) {
-      DET[k].steps.PDP.warn = 'Re-chequear: hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel (listado, disponibilidad, presupuesto, checkout). No lleva URL y se evalúa antes que las reglas de URL, así que cualquier página de esta línea con PageTypeName = Product y PageLayout = Product contaría como PDP.';
-    });
-    DET['GRV_COM'].steps.PDP.warn += ' Falta comprobar que las demás páginas no la cumplen.';
     // Notas extra por tarjeta
     DET['TRP_VUE'].note = 'El script antiguo también detecta Presupuesto (' + BOOKING + ') en todos los TRP, pero en la nomenclatura nueva TRP no tiene paso PRE.';
     DET['TRP_TRF'].note = 'Transfers no aparece en el script de AB Tasty: falta todo.';
@@ -1589,7 +1592,7 @@
       (r.dl || []).forEach(function (c) { parts.push('<code>' + esc(c) + '</code>'); });
       if (r.warn) parts.push('<span class="det-badge warn">⚠ Re-chequear</span>');
       if (r.ok) parts.push('<span class="det-badge ok">✓ Verificado</span>');
-      return '<div class="det-cond">' + parts.join('') + '</div>' + (r.partial ? '<p class="det-todo" style="margin:6px 0 0;font-size:11.5px;">' + esc(r.partial) + '</p>' : '') + (r.warn ? '<p class="det-warn">' + esc(r.warn) + '</p>' : '') + (r.ok ? '<p class="det-ok">' + esc(r.ok) + '</p>' : '');
+      return '<div class="det-cond">' + parts.join('') + '</div>' + (r.why ? '<p class="det-why">' + esc(r.why) + '</p>' : '') + (r.partial ? '<p class="det-todo" style="margin:6px 0 0;font-size:11.5px;">' + esc(r.partial) + '</p>' : '') + (r.warn ? '<p class="det-warn">' + esc(r.warn) + '</p>' : '') + (r.ok ? '<p class="det-ok">' + esc(r.ok) + '</p>' : '');
     }
 
     // Tarjetas: una por sublínea concreta (en el orden del catálogo), luego entradas y transversales
@@ -1628,19 +1631,20 @@
       cards.forEach(function (c) {
         var rows = [];
         var cDone = 0;
-        c.steps.forEach(function (s) {
+        c.steps.forEach(function (s, i) {
           var r = c.page ? null : c.d.steps[s];
+          var n = c.page ? null : window.__ev.num(s, i);
           total++; if (r) { done++; cDone++; }
           if (filter === 'todo' && r) return;
           var label = c.page ? 'Página' : (SHORT_LABEL[s] || s);
-          rows.push('<tr><td><span class="det-step">' + esc(c.page ? '—' : s) + '<small>' + esc(label) + '</small></span></td>' +
+          rows.push('<tr><td><span class="det-step">' + (c.page ? '' : esc(c.key) + ' - ') + (n !== null && n !== undefined ? n + ' - ' : '') + esc(c.page ? '—' : s) + '<small>' + esc(label) + '</small></span></td>' +
             '<td>' + (r ? condHtml(r) : '<span class="det-todo">Por completar</span>') + '</td>' +
             '<td class="det-old">' + (r && r.old ? esc(r.old) : '') + '</td></tr>');
         });
         if (filter === 'todo' && !rows.length) return;
         var ctx = '';
         if (c.d.lob) ctx = '<code>LineOfBusiness = ' + esc(c.d.lob) + '</code>' + (c.d.alt ? ' (y <code>' + esc(c.d.alt) + '</code>)' : '') +
-          (c.d.prod ? ' · <code>ProductType = ' + esc(c.d.prod) + '</code>' : '');
+          (c.d.prod ? ' <code>ProductType = ' + esc(c.d.prod) + '</code>' : '');
         else if (!c.page) ctx = '<span class="det-todo">LineOfBusiness por confirmar</span>';
         var card = document.createElement('div');
         card.className = 'card det-card';
@@ -1650,7 +1654,7 @@
             '<span class="ev-name">' + esc(c.name) + '</span>' +
             '<span class="ev-count">' + (c.page ? '' : cDone + ' de ' + c.steps.length + ' pasos') + '</span>' +
           '</div>' +
-          (ctx ? '<p class="det-ctx">' + ctx + '</p>' : '') +
+          (ctx ? '<div class="det-filter"><span class="det-filter-label">Filtro de la tarjeta · se aplica a todos los pasos</span>' + ctx + '</div>' : '') +
           '<table class="det-table"><thead><tr><th>Paso</th><th>Cómo se reconoce</th><th>Antes</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
           (c.d.note || c.note ? '<p class="det-note">' + esc(c.d.note || c.note) + '</p>' : '');
         grid.appendChild(card);
@@ -1661,6 +1665,7 @@
       progEl.textContent = pd + ' de ' + pt + ' pasos con regla · ' + (pt - pd) + ' por completar (más ' + PAGES.length + ' páginas de entrada y transversales)';
     }
 
+    window.__detRender = render;
     FILTERS.forEach(function (f) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = f[1]; b.setAttribute('data-f', f[0]);
