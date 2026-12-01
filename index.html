@@ -691,7 +691,7 @@
             <td><span class="code-badge">CFG</span></td>
             <td class="name-cell">Configuración</td>
             <td class="def-cell">Elegir cabina, habitación o fechas dentro de un producto ya abierto.</td>
-            <td class="lines-cell">CRU, GRV, PAQ (CyE, SES)</td>
+            <td class="lines-cell">CRU, GRV</td>
           </tr>
           <tr class="step-row">
             <td><span class="code-badge">TRA</span></td>
@@ -760,6 +760,22 @@
       <div class="builder-output">
         <span class="parts" id="builder-result">ALL|ALL|ALL|PDP|ALL</span>
         <button class="copy-btn" id="copy-code">Copiar</button>
+      </div>
+      <div class="card seg-why">
+        <h4>Nombre completo del test: el tipo de acción va antes del ID</h4>
+        <p class="ref-note" style="margin: 0 0 12px;">Estructura: <code>[PREFIJO - ]ID - SEGMENTACIÓN - Nombre</code>. El prefijo solo se escribe cuando no es un test A/B, y va siempre <b>antes del número de ID</b>. Un test A/B no lleva prefijo.</p>
+        <div class="ref-wrap">
+          <table class="dict-table ref-table">
+            <thead><tr><th>Tipo</th><th>Prefijo</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><td>Test A/B</td><td>— (sin prefijo)</td><td><code>0235 - ALL|MOB, DES|CRU|ALL - Página Resultados Babylon</code></td></tr>
+              <tr><td>Parche</td><td><code>PARCHE</code></td><td><code>PARCHE - 0235 - ALL|MOB, DES|CRU|ALL - Página Resultados Babylon</code></td></tr>
+              <tr><td>Despliegue</td><td><code>DEPLOY</code></td><td><code>DEPLOY - 0235 - ALL|MOB, DES|CRU|ALL - Página Resultados Babylon</code></td></tr>
+              <tr><td>Personalización</td><td><code>PERSO</code></td><td><code>PERSO - 0235 - ALL|MOB, DES|CRU|ALL - Página Resultados Babylon</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ref-note">El prefijo se separa del ID con <code>&nbsp;-&nbsp;</code>, igual que el resto de bloques del nombre. Lo que va entre el ID y el nombre libre sigue siendo el código de segmentación de este apartado.</p>
       </div>
       <div class="card seg-why">
         <h4>¿Cómo se escribe el campo LINEA?</h4>
@@ -1026,8 +1042,8 @@
       { code: 'V+H', name: 'Vuelo + Hotel', star: true, group: 'OWN', url: 'logitravel.com/vuelo-hotel/', steps: st('ESC PLP PDP TRA XTR PRE CHK WAI') },
       { code: 'F+H', name: 'Ferry + Hotel', group: 'OWN', url: 'logitravel.com/ferry-hotel/', steps: st('ESC PLP PDP TRA XTR PRE CHK WAI') },
       { code: 'T+H', name: 'Tren + Hotel', group: 'OWN', url: 'logitravel.com/tren-hotel/', steps: st('ESC PLP PDP TRA XTR PRE CHK WAI') },
-      { code: 'CyE', name: 'Caribe y Exóticos', group: 'TER', url: '', steps: st('PLP PDP CFG CHK WAI') },
-      { code: 'SES', name: 'Salidas Especiales', group: 'TER', url: '', steps: st('PLP PDP CFG CHK WAI') }
+      { code: 'CyE', name: 'Caribe y Exóticos', group: 'TER', url: '', steps: st('PLP PDP CHK WAI') },
+      { code: 'SES', name: 'Salidas Especiales', group: 'TER', url: '', steps: st('PLP PDP CHK WAI') }
     ]},
     { line: 'TRP', name: 'Transportes', subs: [
       { code: 'VUE', name: 'Vuelos', star: true, url: 'logitravel.com/vuelos/', steps: st('ESC PLP CHK WAI') },
@@ -1500,8 +1516,10 @@
     }
     function ttoo() {
       return { lob: 'Packages', prod: 'ttoopackage_flight',
-        note: 'CyE y SES comparten ProductType (ttoopackage_flight): con las reglas actuales no se distinguen. El script antiguo solo tiene Destino (/ttoo-saleprocess/destination) y Oferta (/ttoo-saleprocess/offers); falta confirmar a qué pasos nuevos (PLP, PDP, CFG) equivalen y cómo se separa CyE de SES.',
+        note: 'CyE y SES comparten URL y data layer (ttoopackage_flight): con las reglas actuales no se distinguen, y solo cambia la opción elegida en el buscador de la home. No hay CFG: en /offers/ el usuario ve el hotel y elige vuelo, habitación y régimen en la misma página (comprobado en la web el 2026-12-01, solo en escritorio).',
         steps: {
+          PLP: UD('/ttoo-saleprocess/destination', ['ProductType = ttoopackage_flight'], 'PAQ - TTOO - 1-Destino', 'Regla propuesta (comprobada en la web): el script antiguo solo usa la URL; el data layer es DestinationAvailability.'),
+          PDP: UD('/ttoo-saleprocess/offers', ['ProductType = ttoopackage_flight'], 'PAQ - TTOO - 2-Oferta', 'Regla propuesta (comprobada en la web): el data layer es PageTypeName = Offers.'),
           CHK: CHK('Packages', 'ttoopackage_flight', 'PAQ - TTOO - 3-Checkout'),
           WAI: WAI('Packages', 'ttoopackage_flight', 'PAQ - TTOO - 4-Wait')
         }};
