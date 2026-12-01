@@ -433,7 +433,8 @@
   .det-block { margin-top: 40px; }
   .det-block > h3 { margin: 0 0 6px; font-size: 18px; }
   .det-block > .det-lead { margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; max-width: 900px; }
-  .det-info { margin-bottom: 16px; }
+  .det-info { margin-bottom: 16px; padding: 20px 22px; }
+  .det-info h4 { font-size: 13.5px; margin: 0 0 10px; }
   .det-info code, .det-table code { font-family: ui-monospace, monospace; font-size: 12px; background: var(--page-plane); border: 1px solid var(--gridline); border-radius: 4px; padding: 1px 5px; }
   .det-info ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
   .det-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -1536,7 +1537,33 @@
     DET['CRU'].steps.PDP.warn = 'Re-chequear: en una ficha de crucero real el data layer trae LineOfBusiness = Cruises, ProductType = Cruise, PageTypeName = Product y PageLayout = Product. La regla heredada solo mira PageTypeName = Product y puede ser demasiado laxa. Hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel de Cruceros.';
     // Reglas verificadas en la web real (ok = texto de la verificación)
     // Grandes Viajes: la regla de PDP es común a las tres sublíneas y no mira la URL
-    ['GRV_COM', 'GRV_CIR', 'GRV_RUT'].forEach(function (k) {
+    // GRV_ALL: las tres sublíneas agregadas. Mismas reglas; LineOfBusiness puede ser cualquiera de las tres
+    var GRV_LOBS = 'Combinados | Circuits | RutasEnCoche';
+    DET['GRV_ALL'] = { lob: GRV_LOBS, all: true,
+      note: 'Vista agregada: no es una línea de negocio en el data layer. El evento se lanza en cualquiera de las tres sublíneas. Para segmentar una sola, usa su tarjeta (GRV_COM, GRV_CIR, GRV_RUT).',
+      steps: {
+        PLP: U('/holidaytoursalex/results', 'GV - 0-Searcher'),
+        PDP: D(GV_PDP, 'GV - 1-Ficha producto'),
+        CFG: UD('/circuitssaleprocess/transactional', ['PageTypeName = Availability'], 'GV - 2-Disponibilidad'),
+        PRE: U(BOOKING, 'GV - 3-Presupuesto'),
+        CHK: UD('/checkoutdetails', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 4-Checkout'),
+        WAI: UD('/wait', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 5-Wait')
+      }};
+    // PAQ_OWN: V+H, F+H y T+H agregados. Mismas URL; cambia solo ProductType
+    var PAQ_PRODS = 'FlightHotel | FerryHotel | TrainHotel';
+    DET['PAQ_OWN'] = { lob: 'Packages', prod: PAQ_PRODS, all: true,
+      note: 'Vista agregada: no es un valor del data layer. El evento se lanza en cualquiera de los tres paquetes propios (en el script antiguo, el evento conjunto «PAQ - Paso»). Para segmentar uno solo, usa su tarjeta (PAQ_V+H, PAQ_F+H, PAQ_T+H).',
+      steps: {
+        PLP: U('/availabilitymaterial', 'PAQ - 1-Disponibilidad'),
+        PDP: U('/hotelmaterial', 'PAQ - 2-Ficha hotel'),
+        TRA: U('/transportmaterial', 'PAQ - 3-Transporte'),
+        XTR: U('/extrasmaterial', 'PAQ - 4-Extras'),
+        PRE: U('/bookingdetailsmaterial', 'PAQ - 5-Presupuesto'),
+        CHK: UD('/checkoutdetails', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 6-Checkout'),
+        WAI: UD('/wait', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 7-Wait')
+      }};
+    DET['GRV_ALL'].steps.PLP.partial = 'Solo definido para Circuitos (LineOfBusiness = Circuits). Combinados y Rutas en coche: por completar.';
+    ['GRV_ALL', 'GRV_COM', 'GRV_CIR', 'GRV_RUT'].forEach(function (k) {
       DET[k].steps.PDP.warn = 'Re-chequear: hay que verificar que la regla es única, es decir, que solo la cumple la ficha y no otras páginas o pasos del funnel (listado, disponibilidad, presupuesto, checkout). No lleva URL y se evalúa antes que las reglas de URL, así que cualquier página de esta línea con PageTypeName = Product y PageLayout = Product contaría como PDP.';
     });
     DET['GRV_COM'].steps.PDP.warn += ' Falta comprobar que las demás páginas no la cumplen.';
@@ -1562,7 +1589,7 @@
       (r.dl || []).forEach(function (c) { parts.push('<code>' + esc(c) + '</code>'); });
       if (r.warn) parts.push('<span class="det-badge warn">⚠ Re-chequear</span>');
       if (r.ok) parts.push('<span class="det-badge ok">✓ Verificado</span>');
-      return '<div class="det-cond">' + parts.join('') + '</div>' + (r.warn ? '<p class="det-warn">' + esc(r.warn) + '</p>' : '') + (r.ok ? '<p class="det-ok">' + esc(r.ok) + '</p>' : '');
+      return '<div class="det-cond">' + parts.join('') + '</div>' + (r.partial ? '<p class="det-todo" style="margin:6px 0 0;font-size:11.5px;">' + esc(r.partial) + '</p>' : '') + (r.warn ? '<p class="det-warn">' + esc(r.warn) + '</p>' : '') + (r.ok ? '<p class="det-ok">' + esc(r.ok) + '</p>' : '');
     }
 
     // Tarjetas: una por sublínea concreta (en el orden del catálogo), luego entradas y transversales
@@ -1571,6 +1598,14 @@
       if (g.entry) return;
       var color = g.tone || LINE_COLOR[g.line];
       var ink = g.tone ? '#ffffff' : LINE_INK[g.line];
+      if (g.line === 'GRV') {
+        var gall = DET['GRV_ALL'];
+        cards.push({ key: 'GRV_ALL', name: 'Todo ' + g.name + ' (agregado)', color: color, ink: ink, d: gall, steps: STEPS.filter(function (c) { return g.subs.some(function (s) { return s.steps.indexOf(c) !== -1; }); }), all: true });
+      }
+      if (g.line === 'PAQ') {
+        var own = g.subs.filter(function (s) { return s.group === 'OWN'; });
+        cards.push({ key: 'PAQ_OWN', name: g.groups.OWN + ' (agregado)', color: color, ink: ink, d: DET['PAQ_OWN'], steps: STEPS.filter(function (c) { return own.some(function (s) { return s.steps.indexOf(c) !== -1; }); }), all: true });
+      }
       g.subs.forEach(function (sub) {
         var k = subKey(g, sub);
         var d = DET[k] || { lob: null, steps: {} };
@@ -1620,7 +1655,7 @@
           (c.d.note || c.note ? '<p class="det-note">' + esc(c.d.note || c.note) + '</p>' : '');
         grid.appendChild(card);
       });
-      var pending = cards.filter(function (c) { return !c.page; });
+      var pending = cards.filter(function (c) { return !c.page && !c.all; }); // la vista agregada no suma al contador
       var pt = 0, pd = 0;
       pending.forEach(function (c) { c.steps.forEach(function (s) { pt++; if (c.d.steps[s]) pd++; }); });
       progEl.textContent = pd + ' de ' + pt + ' pasos con regla · ' + (pt - pd) + ' por completar (más ' + PAGES.length + ' páginas de entrada y transversales)';
