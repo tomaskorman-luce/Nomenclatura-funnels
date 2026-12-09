@@ -2168,5 +2168,13 @@
   });
 })();
 </script>
+<style>
+/* Botón "Volver a la Home" (mismo fragmento en todas las páginas del Hub de proyectos) */
+.volver-home{position:fixed;top:12px;left:12px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;background:#FBB040;color:#1A3760;font:800 12.5px/1 "Raleway",Arial,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,33,58,.25);transition:background .15s,color .15s}
+.volver-home:hover,.volver-home:focus-visible{background:#1A3760;color:#fff;outline:none}
+@media(max-width:680px){.volver-home{top:8px;left:8px;padding:6px 12px;font-size:12px}}
+@media print{.volver-home{display:none}}
+</style>
+<a class="volver-home" href="https://tomaskorman-luce.github.io/Logitravel-Home/" title="Volver al Hub de proyectos de Logitravel">&larr; Volver a la Home</a>
 </body>
 </html>
