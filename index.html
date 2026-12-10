@@ -477,6 +477,7 @@
   }
   footer.next-steps p { margin: 0; font-size: 13.5px; color: #003366; max-width: 640px; }
   footer.next-steps .approve-badge { font-size: 12.5px; font-weight: 700; color: var(--brand); border: 1.5px solid var(--brand); padding: 8px 16px; border-radius: 9999px; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -922,9 +923,9 @@
       <div class="card det-info">
         <h4>Cómo se lee</h4>
         <ul>
-          <li><span class="det-badge url">URL</span> la ruta de la página contiene ese fragmento (se compara en minúsculas). <span class="det-badge dl">DL</span> basta una condición del data layer. <span class="det-badge urldl">URL + DL</span> hacen falta las dos. <span class="det-badge todo">Por completar</span> aún sin regla.</li>
+          <li><span class="det-badge url">URL</span> la ruta de la página contiene ese fragmento (si va entre <code>/…/i</code> es una regex sin distinción de mayúsculas). <span class="det-badge dl">DL</span> basta una condición del data layer. <span class="det-badge urldl">URL + DL</span> hacen falta las dos. <span class="det-badge todo">Por completar</span> aún sin regla.</li>
           <li>Campos del data layer (<code>toolfactoryDataLayer.Page</code>): <code>LineOfBusiness</code> (línea), <code>ProductType</code> (subproducto, p. ej. en Paquetes), <code>PageTypeName</code> y <code>PageLayout</code> (tipo de página). Todas las reglas de una tarjeta se evalúan solo dentro de su <code>LineOfBusiness</code>.</li>
-          <li><b>CHK y WAI</b> comparten URL en todas las líneas (<code>/checkoutdetails</code> y <code>/wait</code>): se distinguen únicamente por el data layer.</li>
+          <li><b>CHK y WAI</b> comparten URL en todas las líneas: se distinguen únicamente por el data layer. En CHK la URL se reconoce por regex (<code>/checkout[-_]?details/i</code>: cubre camello, minúsculas y guion/guion bajo), porque cada línea escribe la ruta de forma distinta; WAI sigue con <code>/wait</code>.</li>
           <li>El script aplica la <b>primera regla que coincide</b>, así que el orden importa (p. ej. en Grandes Viajes la ficha se evalúa por data layer antes que las URLs <code>/circuitssaleprocess/…</code>).</li>
         </ul>
       </div>
@@ -1485,7 +1486,7 @@
     function D(dl, old) { return { m: 'dl', dl: dl, old: old }; }
     function UD(url, dl, old, why) { return { m: 'urldl', url: url, dl: dl, old: old, why: why }; }
     var WHY_COMMON = 'La URL es común a todas las líneas: la distingue el data layer.';
-    function CHK(lob, prod, old) { return UD('/checkoutdetails', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old, WHY_COMMON); }
+    function CHK(lob, prod, old) { return UD('/checkout[-_]?details/i',['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old, WHY_COMMON); }
     function WAI(lob, prod, old) { return UD('/wait', ['LineOfBusiness = ' + lob].concat(prod ? ['ProductType = ' + prod] : []), old, WHY_COMMON); }
     var WHY_PAQ = 'La URL es la misma en V+H, F+H y T+H: las distingue ProductType.';
     function UP(url, prod, old) { return UD(url, ['ProductType = ' + prod], old, WHY_PAQ); }
@@ -1571,7 +1572,7 @@
         PDP: D(GV_PDP, 'GV - 1-Ficha producto'),
         CFG: UD('/circuitssaleprocess/transactional', ['PageTypeName = Availability'], 'GV - 2-Disponibilidad'),
         PRE: U(BOOKING, 'GV - 3-Presupuesto'),
-        CHK: UD('/checkoutdetails', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 4-Checkout', WHY_COMMON),
+        CHK: UD('/checkout[-_]?details/i', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 4-Checkout', WHY_COMMON),
         WAI: UD('/wait', ['LineOfBusiness = ' + GRV_LOBS], 'GV - 5-Wait', WHY_COMMON)
       }};
     DET['GRV_ALL'].steps.PLP.partial = 'Solo definido para Circuitos (LineOfBusiness = Circuits). Combinados y Rutas en coche: por completar.';
@@ -1585,7 +1586,7 @@
         TRA: UP('/transportmaterial', PAQ_PRODS, 'PAQ - 3-Transporte'),
         XTR: UP('/extrasmaterial', PAQ_PRODS, 'PAQ - 4-Extras'),
         PRE: UP('/bookingdetailsmaterial', PAQ_PRODS, 'PAQ - 5-Presupuesto'),
-        CHK: UD('/checkoutdetails', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 6-Checkout', WHY_COMMON),
+        CHK: UD('/checkout[-_]?details/i', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 6-Checkout', WHY_COMMON),
         WAI: UD('/wait', ['LineOfBusiness = Packages', 'ProductType = ' + PAQ_PRODS], 'PAQ - 7-Wait', WHY_COMMON)
       }};
     // Notas extra por tarjeta
